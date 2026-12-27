@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import DecantProcess from '../components/DecantProcess.astro';
 
 const WA_NUMBER = '5491139399189';
 const WA_BASE   = `https://wa.me/${WA_NUMBER}`;
@@ -33,6 +34,7 @@ const products = [
 
 const featured     = products.filter(p => p.featured);
 const newArrivals  = products.filter(p => p.newArrival);
+const decant = products.find(p => p.slug === 'stronger-with-you-powerfully');
 const waGeneral = `${WA_BASE}?text=${encodeURIComponent('Hola! Quiero consultar sobre fragancias disponibles.')}`;
 
 const storeJsonLd = {
@@ -145,6 +147,15 @@ const productsJsonLd = products.map((p) => ({
       </p>
     </div>
   </section>
+
+  <!-- ═══════════════════ CÓMO SE ARMA (3D) ══════════════════════ -->
+  <DecantProcess
+    name={decant.name}
+    p10={price(decant.p10)}
+    p20={price(decant.p20)}
+    link10={waLink(decant.name, '10ml')}
+    link20={waLink(decant.name, '20ml')}
+  />
 
   <!-- ══════════════════ NUEVAS INCORPORACIONES ══════════════════ -->
   <section class="new-arrivals" aria-label="Nuevas incorporaciones">

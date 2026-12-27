@@ -1,0 +1,128 @@
+---
+// Scroll story: how a decant is made. Markup only; the 3D scene loads lazily.
+interface Props {
+  name: string;
+  p10: string;
+  p20: string;
+  link10: string;
+  link20: string;
+}
+const { name, p10, p20, link10, link20 } = Astro.props;
+
+const steps = [
+  { title: 'El frasco original', text: `${name}, de Emporio Armani. De acá sale cada gota.` },
+  { title: 'Extracción', text: 'Con una jeringa sacamos el perfume del frasco.' },
+  { title: 'Llenado', text: 'Lo pasamos a un frasco de vidrio cuadrado.' },
+  { title: 'Cierre', text: 'Atomizador a presión y tapa negra.' },
+  { title: 'Etiqueta', text: 'Cada decant sale identificado con su fragancia.' },
+  { title: 'Tu decant', text: 'El mismo perfume, en el tamaño que vos elegís.' },
+];
+---
+
+<section class="decant" aria-label="Cómo armamos un decant">
+  <div class="decant-stage">
+    <canvas class="decant-canvas" aria-hidden="true"></canvas>
+
+    <ol class="decant-steps">
+      {steps.map((step, i) => (
+        <li class={`decant-step${i === 0 ? ' is-active' : ''}`}>
+          <span class="decant-num">{i + 1} / {steps.length}</span>
+          <h3 class="decant-title">{step.title}</h3>
+          <p class="decant-text">{step.text}</p>
+          {i === steps.length - 1 && (
+            <div class="decant-buy">
+              <a href={link10} class="btn-wa-featured" target="_blank" rel="noopener noreferrer"><span>10 ml · {p10}</span></a>
+              <a href={link20} class="btn-wa-featured" target="_blank" rel="noopener noreferrer"><span>20 ml · {p20}</span></a>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.decant')!;
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    section.classList.add('is-static', 'no-webgl');
+  } else {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) section.classList.add('is-static');
+    // Three.js is heavy: fetch it only when the section is about to show up
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const { mountDecantScene } = await import('../scripts/decant-scene.js');
+      mountDecantScene(section);
+    }, { rootMargin: '150% 0px' });
+    observer.observe(section);
+  }
+</script>
+
+<style>
+  .decant { position: relative; height: 600vh; background: var(--black); }
+
+  .decant-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+  .decant-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .decant-steps { list-style: none; margin: 0; padding: 0; }
+
+  .decant-step {
+    position: absolute;
+    left: clamp(1.5rem, 8vw, 8rem);
+    top: 50%;
+    width: min(24rem, 36vw);
+    translate: 0 -50%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s;
+  }
+  .decant-step.is-active { opacity: 1; visibility: visible; }
+
+  .decant-num { font-family: var(--font-body); font-size: 0.65rem; letter-spacing: 0.3em; color: var(--w35); }
+
+  .decant-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    margin: 0.75rem 0;
+    color: var(--white);
+  }
+
+  .decant-text { font-family: var(--font-body); font-size: 0.95rem; font-weight: 300; line-height: 1.7; color: var(--w60); }
+
+  .decant-buy { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+  @media (max-width: 820px) {
+    .decant-step {
+      left: 1.5rem;
+      right: 1.5rem;
+      top: auto;
+      bottom: 6rem;
+      width: auto;
+      translate: none;
+      text-align: center;
+    }
+    .decant-buy { justify-content: center; flex-wrap: nowrap; }
+    .decant-buy a { padding: 0.8rem 0.9rem; letter-spacing: 0.12em; white-space: nowrap; }
+  }
+
+  /* Reduced motion or no WebGL: a plain list, no scroll story */
+  .decant.is-static { height: auto; }
+  .is-static .decant-stage { position: static; height: auto; }
+  .is-static .decant-canvas { position: static; display: block; height: 70vh; }
+  .is-static .decant-step {
+    position: static;
+    width: auto;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    translate: none;
+    opacity: 1;
+    visibility: visible;
+    text-align: center;
+  }
+  .is-static .decant-buy { justify-content: center; }
+  .no-webgl .decant-canvas { display: none; }
+</style>
