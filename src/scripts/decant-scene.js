@@ -7,6 +7,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+// The phone's address bar resizes the viewport mid-scroll; don't recalculate for that
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const STEPS = 6;
 const NEEDLE = 2.4;
@@ -19,6 +21,8 @@ export async function mountDecantScene(section) {
   const stage = section.querySelector('.decant-stage');
   const steps = [...section.querySelectorAll('.decant-step')];
   const isStatic = section.classList.contains('is-static');
+  const hint = section.querySelector('.decant-hint');
+  const progress = section.querySelector('.decant-progress');
 
   const [logo, photo] = await Promise.all([
     loadImage('/assets/logo.png'),
@@ -300,6 +304,8 @@ export async function mountDecantScene(section) {
 
   let active = 0;
   const show = (time) => {
+    progress.style.transform = `scaleX(${time / STEPS})`;
+    hint.classList.toggle('is-done', time >= STEPS - 1);
     const next = Math.min(STEPS - 1, Math.floor(time));
     if (next === active) return;
     steps[active].classList.remove('is-active');
@@ -316,12 +322,16 @@ export async function mountDecantScene(section) {
     return;
   }
 
-  // Lenis already smooths the scroll, so the timeline follows it directly
+  // Build shaders and upload textures now, not the first time each object shows up
+  renderer.compile(scene, camera);
+  for (const object of [bottleFront, label]) renderer.initTexture(object.material.map);
+
+  // Touch scroll isn't smoothed by Lenis, so the scrub eases the jumps
   ScrollTrigger.create({
     trigger: section,
     start: 'top top',
     end: 'bottom bottom',
-    scrub: true,
+    scrub: 0.6,
     animation: tl,
     onUpdate: () => show(tl.time()),
   });

@@ -38,6 +38,12 @@ const steps = [
         </li>
       ))}
     </ol>
+
+    <div class="decant-hint" aria-hidden="true">
+      <span>Deslizá para ver</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6" /></svg>
+    </div>
+    <div class="decant-progress" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -108,6 +114,37 @@ const steps = [
     .decant-buy a { padding: 0.8rem 0.9rem; letter-spacing: 0.12em; white-space: nowrap; }
   }
 
+  .decant-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--white);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .decant-hint svg { width: 1.5rem; height: 1.5rem; animation: decant-nudge 1.4s ease-in-out infinite; }
+  .decant-hint.is-done { opacity: 0; }
+  @keyframes decant-nudge { 50% { transform: translateY(6px); } }
+
+  .decant-progress {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--white);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
   /* Reduced motion or no WebGL: a plain list, no scroll story */
   .decant.is-static { height: auto; }
   .is-static .decant-stage { position: static; height: auto; }
@@ -125,4 +162,5 @@ const steps = [
   }
   .is-static .decant-buy { justify-content: center; }
   .no-webgl .decant-canvas { display: none; }
+  .is-static .decant-hint, .is-static .decant-progress { display: none; }
 </style>
