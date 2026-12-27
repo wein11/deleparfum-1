@@ -25,7 +25,7 @@ export async function mountDecantScene(section) {
     loadImage('/assets/products/stronger-with-you-powerfully.webp'),
   ]);
   await Promise.all([
-    document.fonts.load('300 60px "Cormorant Garamond"'),
+    document.fonts.load('400 60px "Tenor Sans"'),
     document.fonts.load('400 30px Jost'),
   ]).catch(() => {});
 
@@ -359,7 +359,7 @@ function drawBottlePrint() {
   ctx.fillStyle = '#ffffff';
   ctx.font = '400 52px Jost';
   ctx.fillText('STRONGER WITH', 340, 130);
-  ctx.font = '300 200px "Cormorant Garamond"';
+  ctx.font = '400 170px "Tenor Sans"';
   ctx.fillText('YOU', 340, 270);
   ctx.font = '400 46px Jost';
   ctx.fillText('POWERFULLY', 340, 405);
@@ -383,7 +383,7 @@ function drawLabel(logo, photo) {
   if (photo) ctx.drawImage(cutout(photo, 560, 285, 400, 610), 68, 60, 210, 320);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '500 40px "Cormorant Garamond"';
+  ctx.font = '400 40px "Tenor Sans"';
   ctx.fillText('EMPORIO', 173, 480);
   ctx.fillText('ARMANI', 173, 528);
   ctx.font = '500 38px Jost';
