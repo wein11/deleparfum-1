@@ -7,7 +7,20 @@ gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ─── Lenis smooth scroll ─────────────────────────────────────────────────────
+// Inside the decant story a fast wheel may only run slightly ahead of the page
+function limitStoryScroll(data) {
+  const story = document.querySelector('.decant:not(.is-static)');
+  if (!story || data.deltaY <= 0) return;
+  const { top, bottom, height } = story.getBoundingClientRect();
+  if (bottom < innerHeight) return; // already past it
+  const lead = ((height - innerHeight) / 6) * 0.3;
+  const room = Math.max(top, 0) + lead - (lenis.targetScroll - lenis.animatedScroll);
+  // Never exactly 0: Lenis would then hand the event back to native scroll
+  data.deltaY = Math.max(0.001, Math.min(data.deltaY, room));
+}
+
 const lenis = new Lenis({
+  virtualScroll: limitStoryScroll,
   duration: 1.4,
   easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
 });
@@ -21,7 +34,7 @@ if (!reducedMotion) {
 // ─── Hero entrance timeline ──────────────────────────────────────────────────
 if (reducedMotion) {
   ['.hero-logo', '.hero-logo-text', '.hero-eyebrow', '.hero-headline',
-   '.hero-divider', '.hero-tagline', '.scroll-indicator'].forEach(sel => {
+   '.hero-divider', '.hero-tagline'].forEach(sel => {
     const el = document.querySelector(sel);
     if (el) { el.style.opacity = '1'; el.style.transform = 'none'; }
   });
@@ -31,15 +44,13 @@ if (reducedMotion) {
   gsap.set('.hero-headline',              { opacity: 0, y: 44 });
   gsap.set('.hero-divider',               { scaleX: 0 });
   gsap.set('.hero-tagline',               { opacity: 0, y: 18 });
-  gsap.set('.scroll-indicator',           { opacity: 0, y: 10 });
 
   gsap.timeline({ defaults: { ease: 'power3.out' } })
     .to('.hero-logo, .hero-logo-text', { opacity: 1, y: 0, duration: 1.0 }, 0.3)
     .to('.hero-eyebrow',               { opacity: 1, y: 0, duration: 0.8 }, 0.7)
     .to('.hero-headline',              { opacity: 1, y: 0, duration: 1.2, ease: 'power4.out' }, 0.9)
     .to('.hero-divider',               { scaleX: 1, duration: 0.9, ease: 'power2.inOut' }, 1.3)
-    .to('.hero-tagline',               { opacity: 1, y: 0, duration: 0.8 }, 1.5)
-    .to('.scroll-indicator',           { opacity: 1, y: 0, duration: 0.6 }, 1.8);
+    .to('.hero-tagline',               { opacity: 1, y: 0, duration: 0.8 }, 1.5);
 
   // Hero parallax on scroll
   gsap.to('.hero-content', {
