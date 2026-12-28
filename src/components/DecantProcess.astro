@@ -20,6 +20,9 @@ const steps = [
 ---
 
 <section class="decant" aria-label="Cómo armamos un decant">
+  {[0, 1.9, 2.95, 3.97, 4.9, 6].map((t) => (
+    <span class="decant-stop" style={`--t: ${t / 6}`} aria-hidden="true"></span>
+  ))}
   <div class="decant-stage">
     <canvas class="decant-canvas" aria-hidden="true"></canvas>
 
@@ -66,6 +69,14 @@ const steps = [
 
 <style>
   .decant { position: relative; height: 600vh; background: var(--black); }
+
+  /* Resting points, one per finished step */
+  .decant-stop { position: absolute; left: 0; width: 1px; height: 1px; top: calc((100% - 100svh) * var(--t)); }
+
+  @media (pointer: coarse) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .decant:not(.is-static) .decant-stop { scroll-snap-align: start; scroll-snap-stop: always; }
+  }
 
   .decant-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 

@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const STEPS = 6;
+const MAX_SPEED = 1.6; // steps per second, so a fast scroll stays readable
 const NEEDLE = 2.4;
 const BARREL = 1.4;
 const V_FLOOR = 0.36; // bottom of the vial cavity
@@ -326,16 +327,22 @@ export async function mountDecantScene(section) {
   renderer.compile(scene, camera);
   for (const object of [bottleFront, label]) renderer.initTexture(object.material.map);
 
-  // Touch scroll isn't smoothed by Lenis, so the scrub eases the jumps
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: 'bottom bottom',
-    scrub: 0.6,
-    animation: tl,
-    onUpdate: () => show(tl.time()),
+  // The scroll only sets where to go; the story walks there at its own pace
+  const trigger = ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom' });
+  let time = 0;
+  gsap.ticker.add((_, deltaMs) => {
+    const target = trigger.progress * STEPS;
+    if (target === time) return;
+    const dt = Math.min(deltaMs, 50) / 1000;
+    const { top, bottom } = section.getBoundingClientRect();
+    const visible = bottom > 0 && top < innerHeight;
+    const eased = (target - time) * (1 - Math.exp(-dt * 8));
+    time += visible ? gsap.utils.clamp(-MAX_SPEED * dt, MAX_SPEED * dt, eased) : target - time;
+    if (Math.abs(target - time) < 0.001) time = target;
+    tl.time(time);
+    render();
+    show(time);
   });
-  tl.eventCallback('onUpdate', () => { render(); show(tl.time()); });
   render();
 }
 

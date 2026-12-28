@@ -7,7 +7,20 @@ gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ─── Lenis smooth scroll ─────────────────────────────────────────────────────
+// Inside the decant story a fast wheel may only run slightly ahead of the page
+function limitStoryScroll(data) {
+  const story = document.querySelector('.decant:not(.is-static)');
+  if (!story || data.deltaY <= 0) return;
+  const { top, bottom, height } = story.getBoundingClientRect();
+  if (bottom < innerHeight) return; // already past it
+  const lead = ((height - innerHeight) / 6) * 0.3;
+  const room = Math.max(top, 0) + lead - (lenis.targetScroll - lenis.animatedScroll);
+  // Never exactly 0: Lenis would then hand the event back to native scroll
+  data.deltaY = Math.max(0.001, Math.min(data.deltaY, room));
+}
+
 const lenis = new Lenis({
+  virtualScroll: limitStoryScroll,
   duration: 1.4,
   easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
 });
